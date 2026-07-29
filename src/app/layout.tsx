@@ -23,7 +23,7 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   title: `${COMPANY.name} — Nettoyage & detailing intérieur | ${COMPANY.area}`,
-  description: `${COMPANY.slogan} Auto, canapé, tapis, textiles : nettoyage en profondeur, élimination des taches et odeurs, résultat professionnel garanti. Intervention à domicile — ${COMPANY.area}.`,
+  description: `${COMPANY.slogan} Véhicule, canapé, tapis, textiles : nettoyage en profondeur, élimination des taches et odeurs, résultat professionnel garanti. Intervention à domicile — ${COMPANY.area}.`,
   keywords: [
     "nettoyage auto",
     "detailing intérieur",

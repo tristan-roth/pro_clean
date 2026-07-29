@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { ArrowLeft, CalendarDays, LoaderCircle } from "lucide-react";
+import { STAIN_SUPPLEMENT, getPetHairLevel } from "@/lib/services";
+import type { PetHairLevel } from "@/lib/types";
 import type { BookingFormData } from "./BookingWizard";
 
 /** Réexport local pour les consommateurs du formulaire de coordonnées. */
@@ -19,6 +21,9 @@ interface StepDetailsProps {
     price: string;
     duration: string;
     dateLabel: string;
+    petHairLevel: PetHairLevel;
+    incrustedStains: boolean;
+    estimatedTotal: number;
   };
 }
 
@@ -46,6 +51,8 @@ export default function StepDetails({
   recap,
 }: StepDetailsProps) {
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+  const petHair = getPetHairLevel(recap.petHairLevel);
+  const hasSupplements = petHair.supplement > 0 || recap.incrustedStains;
 
   function validate(): boolean {
     const errors: FieldErrors = {};
@@ -90,6 +97,32 @@ export default function StepDetails({
           <CalendarDays strokeWidth={1.5} className="h-4 w-4 text-vapor-400" aria-hidden="true" />
           {recap.dateLabel}
         </p>
+
+        {hasSupplements && (
+          <ul className="mt-4 space-y-1.5 border-t border-white/[0.06] pt-4">
+            {petHair.supplement > 0 && (
+              <li className="flex items-center justify-between text-sm text-silver-400">
+                <span>Poils d&apos;animaux ({petHair.label.toLowerCase()})</span>
+                <span className="text-silver-200">+{petHair.supplement} €</span>
+              </li>
+            )}
+            {recap.incrustedStains && (
+              <li className="flex items-center justify-between text-sm text-silver-400">
+                <span>Taches incrustées</span>
+                <span className="text-silver-200">+{STAIN_SUPPLEMENT} €</span>
+              </li>
+            )}
+          </ul>
+        )}
+
+        <div className="mt-4 flex items-center justify-between border-t border-white/[0.06] pt-4">
+          <span className="text-[10px] font-semibold uppercase tracking-caps text-silver-500">
+            Estimation totale
+          </span>
+          <span className="font-serif text-lg font-medium text-porcelain">
+            dès {recap.estimatedTotal} €
+          </span>
+        </div>
       </div>
 
       {/* ------------------------------------------------------------ Formulaire */}

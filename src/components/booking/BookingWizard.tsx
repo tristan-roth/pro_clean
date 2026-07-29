@@ -3,9 +3,9 @@
 import { useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, Check, TriangleAlert } from "lucide-react";
-import { getServiceById } from "@/lib/services";
+import { getServiceById, parsePrice, supplementTotal } from "@/lib/services";
 import { formatDateTimeFr } from "@/lib/slots";
-import type { Booking, BookingRequest, BookingResponse } from "@/lib/types";
+import type { Booking, BookingRequest, BookingResponse, PetHairLevel, QuoteCategory } from "@/lib/types";
 import StepService from "./StepService";
 import StepSchedule from "./StepSchedule";
 import StepDetails from "./StepDetails";
@@ -47,7 +47,10 @@ const slideVariants = {
 
 export default function BookingWizard() {
   const [step, setStep] = useState<WizardStep>(1);
+  const [quoteCategory, setQuoteCategory] = useState<QuoteCategory | null>(null);
   const [serviceId, setServiceId] = useState<string | null>(null);
+  const [petHairLevel, setPetHairLevel] = useState<PetHairLevel>("aucun");
+  const [incrustedStains, setIncrustedStains] = useState(false);
   const [date, setDate] = useState<string | null>(null);
   const [time, setTime] = useState<string | null>(null);
   const [formData, setFormData] = useState<BookingFormData>(EMPTY_FORM);
@@ -60,9 +63,17 @@ export default function BookingWizard() {
   const directionRef = useRef(1);
 
   const service = serviceId ? getServiceById(serviceId) : undefined;
+  const estimatedTotal = service
+    ? parsePrice(service.price) + supplementTotal(petHairLevel, incrustedStains)
+    : null;
 
   const canContinue =
     (step === 1 && serviceId !== null) || (step === 2 && date !== null && time !== null);
+
+  function handleSelectCategory(category: QuoteCategory) {
+    setQuoteCategory(category);
+    setServiceId(null);
+  }
 
   function goToStep(target: WizardStep) {
     directionRef.current = target > step ? 1 : -1;
@@ -86,6 +97,8 @@ export default function BookingWizard() {
       email: formData.email.trim(),
       address: formData.address.trim(),
       notes: formData.notes.trim() || undefined,
+      petHairLevel,
+      incrustedStains,
     };
 
     try {
@@ -237,7 +250,16 @@ export default function BookingWizard() {
             transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
           >
             {step === 1 && (
-              <StepService selectedId={serviceId} onSelect={(id) => setServiceId(id)} />
+              <StepService
+                quoteCategory={quoteCategory}
+                onSelectCategory={handleSelectCategory}
+                selectedId={serviceId}
+                onSelectService={(id) => setServiceId(id)}
+                petHairLevel={petHairLevel}
+                onSelectPetHair={setPetHairLevel}
+                incrustedStains={incrustedStains}
+                onToggleStains={setIncrustedStains}
+              />
             )}
 
             {step === 2 && serviceId && (
@@ -267,6 +289,9 @@ export default function BookingWizard() {
                   price: service.price,
                   duration: service.duration,
                   dateLabel: formatDateTimeFr(date, time),
+                  petHairLevel,
+                  incrustedStains,
+                  estimatedTotal: estimatedTotal ?? parsePrice(service.price),
                 }}
               />
             )}

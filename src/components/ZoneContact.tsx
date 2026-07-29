@@ -1,11 +1,20 @@
 import type { ReactNode } from "react";
+import dynamic from "next/dynamic";
 import { Clock, Mail, Phone } from "lucide-react";
 import { COMPANY } from "@/lib/services";
 import { FacebookIcon, GoogleIcon, InstagramIcon, YoutubeIcon } from "@/components/SocialIcons";
 import FadeIn from "@/components/fx/FadeIn";
 import RevealText from "@/components/fx/RevealText";
 
+const MapEmbed = dynamic(() => import("@/components/MapEmbed"), {
+  ssr: false,
+  loading: () => (
+    <div className="h-[320px] w-full animate-pulse rounded-2xl border border-white/[0.06] bg-obsidian-900/80 sm:h-[380px]" />
+  ),
+});
+
 const VOSGES_CITIES = [
+  "Liffol-le-Grand",
   "Épinal",
   "Vittel",
   "Contrexéville",
@@ -46,142 +55,6 @@ const SOCIAL_LINKS: { label: string; href: string; icon: ReactNode }[] = [
   },
 ];
 
-/**
- * Carte d'intervention — cartographie d'atelier minimaliste :
- * courbes de niveau discrètes, hairlines, un seul accent vapeur.
- */
-function InterventionMap() {
-  return (
-    <div
-      className="relative overflow-hidden rounded-2xl border border-white/[0.06] bg-obsidian-900/80"
-      aria-hidden="true"
-    >
-      <svg viewBox="0 0 560 420" className="h-auto w-full" role="presentation">
-        <defs>
-          <radialGradient id="map-light" cx="62%" cy="32%" r="55%">
-            <stop offset="0%" stopColor="#cfe9f2" stopOpacity="0.06" />
-            <stop offset="100%" stopColor="#cfe9f2" stopOpacity="0" />
-          </radialGradient>
-        </defs>
-
-        {/* Courbes de niveau — texture cartographique en filigrane */}
-        <g fill="none" stroke="#ffffff" strokeOpacity="0.035" strokeWidth="1">
-          <path d="M-20 90 C 120 60, 260 120, 400 84 S 600 110, 620 90" />
-          <path d="M-20 150 C 130 118, 270 176, 410 140 S 600 168, 620 148" />
-          <path d="M-20 210 C 140 176, 280 232, 420 196 S 600 226, 620 206" />
-          <path d="M-20 270 C 150 234, 290 288, 430 252 S 600 284, 620 264" />
-          <path d="M-20 330 C 160 292, 300 344, 440 308 S 600 342, 620 322" />
-          <path d="M-20 390 C 170 350, 310 400, 450 364 S 600 400, 620 380" />
-        </g>
-
-        {/* Lumière d'inspection sur la zone couverte */}
-        <rect width="560" height="420" fill="url(#map-light)" />
-
-        {/* Silhouette de la France — trait hairline, aucun remplissage lourd */}
-        <path
-          d="M292 34 C 330 42, 366 58, 398 82 C 428 104, 452 132, 462 166 C 470 196, 466 228, 456 258 C 446 288, 428 314, 402 332 C 372 352, 336 364, 300 370 C 268 374, 236 370, 206 360 C 176 350, 150 332, 130 308 C 108 282, 94 250, 88 216 C 82 182, 86 148, 100 118 C 116 84, 144 60, 178 46 C 214 30, 254 28, 292 34 Z"
-          fill="none"
-          stroke="#ffffff"
-          strokeOpacity="0.14"
-          strokeWidth="1.2"
-          strokeLinejoin="round"
-          strokeDasharray="1 0"
-        />
-
-        {/* Rayon d'action — cercle pointillé autour de la base */}
-        <circle
-          cx="360"
-          cy="152"
-          r="86"
-          fill="none"
-          stroke="#6fb3cb"
-          strokeOpacity="0.3"
-          strokeWidth="1"
-          strokeDasharray="2 6"
-          strokeLinecap="round"
-        />
-        <circle
-          cx="360"
-          cy="152"
-          r="46"
-          fill="none"
-          stroke="#6fb3cb"
-          strokeOpacity="0.18"
-          strokeWidth="1"
-          strokeDasharray="2 6"
-          strokeLinecap="round"
-        />
-
-        {/* Haute-Marne (52) — à l'ouest */}
-        <path
-          d="M306 118 C 320 106, 342 104, 354 116 C 366 128, 368 148, 358 162 C 348 176, 328 180, 314 170 C 300 160, 296 140, 302 128 C 303.5 124, 304 121, 306 118 Z"
-          fill="#6fb3cb"
-          fillOpacity="0.08"
-          stroke="#6fb3cb"
-          strokeOpacity="0.45"
-          strokeWidth="1"
-          strokeLinejoin="round"
-        />
-
-        {/* Vosges (88) — à l'est, adjacent */}
-        <path
-          d="M360 114 C 376 102, 400 102, 414 114 C 428 126, 430 148, 420 162 C 410 176, 388 182, 372 172 C 358 164, 352 146, 356 130 C 357 124, 358 118, 360 114 Z"
-          fill="#6fb3cb"
-          fillOpacity="0.08"
-          stroke="#6fb3cb"
-          strokeOpacity="0.45"
-          strokeWidth="1"
-          strokeLinejoin="round"
-        />
-
-        {/* Repères : point, tige hairline, étiquette en petites capitales */}
-        <g>
-          <line x1="330" y1="142" x2="330" y2="96" stroke="#ffffff" strokeOpacity="0.25" strokeWidth="1" />
-          <circle cx="330" cy="142" r="3" fill="#a4d4e4" />
-          <circle cx="330" cy="142" r="7" fill="none" stroke="#a4d4e4" strokeOpacity="0.35" strokeWidth="1" />
-          <text
-            x="330"
-            y="86"
-            textAnchor="middle"
-            fill="#c3c3cb"
-            fontSize="11"
-            letterSpacing="2.5"
-            style={{ textTransform: "uppercase", fontFamily: "var(--font-sans)" }}
-          >
-            HAUTE-MARNE — 52
-          </text>
-        </g>
-        <g>
-          <line x1="390" y1="140" x2="390" y2="204" stroke="#ffffff" strokeOpacity="0.25" strokeWidth="1" />
-          <circle cx="390" cy="140" r="3" fill="#a4d4e4" />
-          <circle cx="390" cy="140" r="7" fill="none" stroke="#a4d4e4" strokeOpacity="0.35" strokeWidth="1" />
-          <text
-            x="390"
-            y="222"
-            textAnchor="middle"
-            fill="#c3c3cb"
-            fontSize="11"
-            letterSpacing="2.5"
-            style={{ textTransform: "uppercase", fontFamily: "var(--font-sans)" }}
-          >
-            VOSGES — 88
-          </text>
-        </g>
-
-        {/* Cartouche d'échelle, clin d'œil cartographique */}
-        <g>
-          <line x1="36" y1="380" x2="96" y2="380" stroke="#ffffff" strokeOpacity="0.25" strokeWidth="1" />
-          <line x1="36" y1="376" x2="36" y2="384" stroke="#ffffff" strokeOpacity="0.25" strokeWidth="1" />
-          <line x1="96" y1="376" x2="96" y2="384" stroke="#ffffff" strokeOpacity="0.25" strokeWidth="1" />
-          <text x="42" y="370" fill="#6e6e78" fontSize="9" letterSpacing="1.5" style={{ fontFamily: "var(--font-sans)" }}>
-            50 KM
-          </text>
-        </g>
-      </svg>
-    </div>
-  );
-}
-
 export default function ZoneContact() {
   return (
     <section id="contact" className="relative scroll-mt-24 py-28">
@@ -207,7 +80,7 @@ export default function ZoneContact() {
           {/* Colonne gauche — carte + villes desservies */}
           <FadeIn>
             <div className="material-card h-full p-6 sm:p-7">
-              <InterventionMap />
+              <MapEmbed />
 
               {/* Villes desservies */}
               <div className="mt-8 grid grid-cols-2 gap-8">
@@ -223,6 +96,11 @@ export default function ZoneContact() {
                       >
                         <span className="h-px w-3 shrink-0 bg-vapor-400/50" aria-hidden="true" />
                         {city}
+                        {city === "Liffol-le-Grand" && (
+                          <span className="text-[10px] font-semibold uppercase tracking-caps text-vapor-300">
+                            base
+                          </span>
+                        )}
                       </li>
                     ))}
                   </ul>
@@ -246,7 +124,7 @@ export default function ZoneContact() {
               </div>
 
               <p className="mt-7 font-serif text-sm italic text-silver-500">
-                …et toutes les communes alentour —{" "}
+                …et toutes les communes alentour, jusqu&apos;à Nancy —{" "}
                 <span className="text-vapor-300">demandez&nbsp;!</span>
               </p>
             </div>

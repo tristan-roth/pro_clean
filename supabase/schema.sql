@@ -14,10 +14,19 @@ create table if not exists public.bookings (
   email        text        not null,
   address      text        not null,
   notes        text,
+  pet_hair_level   text    not null default 'aucun'
+                   check (pet_hair_level in ('aucun', 'peu', 'moyen', 'beaucoup')),
+  incrusted_stains boolean not null default false,
   status       text        not null default 'confirmed'
                check (status in ('confirmed', 'cancelled')),
   created_at   timestamptz not null default now()
 );
+
+-- Migration : à exécuter si la table `bookings` existait déjà avant l'ajout
+-- des suppléments "poils d'animaux" / "taches incrustées".
+-- alter table public.bookings add column if not exists pet_hair_level text not null default 'aucun'
+--   check (pet_hair_level in ('aucun', 'peu', 'moyen', 'beaucoup'));
+-- alter table public.bookings add column if not exists incrusted_stains boolean not null default false;
 
 -- Verrou anti double-réservation : un seul rendez-vous confirmé par créneau.
 -- L'insertion concurrente d'un même créneau échoue avec le code 23505,

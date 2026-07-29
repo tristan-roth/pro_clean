@@ -1,14 +1,19 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getBookingStore } from "@/lib/store";
-import { getServiceById } from "@/lib/services";
+import { getServiceById, PET_HAIR_LEVELS } from "@/lib/services";
 import { isBookableDate, isValidSlot } from "@/lib/slots";
 import { sendClientConfirmation, sendFounderNotification } from "@/lib/email";
-import type { BookingRequest, BookingResponse } from "@/lib/types";
+import type { BookingRequest, BookingResponse, PetHairLevel } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_RE = /^(\+33|0)[1-9](?:[\s.-]?\d{2}){4}$/;
+const PET_HAIR_LEVEL_IDS = PET_HAIR_LEVELS.map((l) => l.id);
+
+function isPetHairLevel(value: unknown): value is PetHairLevel {
+  return typeof value === "string" && (PET_HAIR_LEVEL_IDS as string[]).includes(value);
+}
 
 function validate(body: Partial<BookingRequest>): string | null {
   if (!body.serviceId || !getServiceById(body.serviceId)) return "Prestation inconnue.";
@@ -20,6 +25,10 @@ function validate(body: Partial<BookingRequest>): string | null {
   if (!body.email || !EMAIL_RE.test(body.email.trim())) return "Adresse e-mail invalide.";
   if (!body.address || body.address.trim().length < 10)
     return "Merci d'indiquer l'adresse complète du lieu d'intervention.";
+  if (body.petHairLevel !== undefined && !isPetHairLevel(body.petHairLevel))
+    return "Niveau de poils d'animaux invalide.";
+  if (body.incrustedStains !== undefined && typeof body.incrustedStains !== "boolean")
+    return "Valeur de taches incrustées invalide.";
   return null;
 }
 
@@ -51,6 +60,8 @@ export async function POST(request: NextRequest) {
     email: body.email!.trim().toLowerCase(),
     address: body.address!.trim(),
     notes: body.notes?.trim() || undefined,
+    petHairLevel: isPetHairLevel(body.petHairLevel) ? body.petHairLevel : "aucun",
+    incrustedStains: body.incrustedStains === true,
   };
 
   try {

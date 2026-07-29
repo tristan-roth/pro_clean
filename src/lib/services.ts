@@ -1,4 +1,4 @@
-import type { Service, ServiceCategory } from "./types";
+import type { PetHairLevel, QuoteCategory, Service, ServiceCategory } from "./types";
 
 /**
  * Catalogue des prestations ProClean Auto & Textil.
@@ -6,24 +6,24 @@ import type { Service, ServiceCategory } from "./types";
  */
 export const SERVICES: Service[] = [
   {
-    id: "auto-interieur-complet",
-    category: "auto",
-    name: "Pack Auto Intérieur Complet",
+    id: "vehicule-confort",
+    category: "vehicule",
+    name: "Pack Confort",
     description:
-      "Nettoyage en profondeur de l'habitacle : sièges, moquettes, plastiques, vitres. Extraction injection sur tous les textiles.",
-    price: "dès 89 €",
-    duration: "≈ 2 h 30",
-    highlights: ["Sièges & moquettes injection-extraction", "Plastiques nourris", "Neutralisation des odeurs"],
+      "Détailing intérieur complet : aspiration, dépoussiérage, nettoyage des surfaces et des vitres, désodorisation. L'essentiel, avec soin.",
+    price: "dès 60 €",
+    duration: "≈ 1 h 30",
+    highlights: ["Aspiration & dépoussiérage complets", "Nettoyage plastiques & vitres", "Désodorisation intérieure"],
   },
   {
-    id: "auto-express",
-    category: "auto",
-    name: "Pack Auto Express",
+    id: "vehicule-premium",
+    category: "vehicule",
+    name: "Pack Premium",
     description:
-      "Remise au propre rapide de l'habitacle : aspiration complète, dépoussiérage, vitres intérieures.",
-    price: "dès 49 €",
-    duration: "≈ 1 h 15",
-    highlights: ["Aspiration intégrale", "Dépoussiérage complet", "Vitres intérieures"],
+      "Détailing intérieur haut de gamme : shampooing sièges & tapis en extraction, désinfection complète de l'habitacle, soins protecteurs et finition parfumée. Le meilleur, sans compromis.",
+    price: "dès 130 €",
+    duration: "≈ 2 h 30",
+    highlights: ["Shampooing sièges & tapis (extraction)", "Désinfection & soins protecteurs", "Finition premium parfumée"],
   },
   {
     id: "canape-2-3-places",
@@ -72,11 +72,91 @@ export function getServiceById(id: string): Service | undefined {
 }
 
 export const CATEGORY_LABELS: Record<ServiceCategory, string> = {
-  auto: "Auto",
+  vehicule: "Véhicule",
   canape: "Canapé",
   tapis: "Tapis",
   textiles: "Textiles",
 };
+
+/** Extrait la valeur numérique d'un prix du catalogue, ex. "dès 89 €" → 89. */
+export function parsePrice(price: string): number {
+  const match = price.match(/\d+/);
+  return match ? Number(match[0]) : Number.POSITIVE_INFINITY;
+}
+
+/** Prix plancher d'une catégorie, déduit du service le moins cher du catalogue. */
+export function minPriceFor(category: ServiceCategory): number {
+  return Math.min(
+    ...SERVICES.filter((service) => service.category === category).map((service) =>
+      parsePrice(service.price),
+    ),
+  );
+}
+
+/**
+ * Les 3 familles proposées au questionnaire de réservation — regroupement
+ * volontairement simplifié des 4 catégories du catalogue ("tapis" et
+ * "textiles" fusionnées sous "Autre textile").
+ */
+export const QUOTE_CATEGORIES: {
+  id: QuoteCategory;
+  label: string;
+  description: string;
+  categories: ServiceCategory[];
+}[] = [
+  {
+    id: "vehicule",
+    label: "Véhicule",
+    description: "Habitacle, sièges, moquettes, plastiques.",
+    categories: ["vehicule"],
+  },
+  {
+    id: "canape",
+    label: "Canapé",
+    description: "Canapés 2-3 places, angles, grands formats.",
+    categories: ["canape"],
+  },
+  {
+    id: "autre-textile",
+    label: "Autre textile",
+    description: "Tapis, moquettes, matelas, chaises…",
+    categories: ["tapis", "textiles"],
+  },
+];
+
+export function getQuoteCategory(id: QuoteCategory) {
+  return QUOTE_CATEGORIES.find((c) => c.id === id)!;
+}
+
+/** Prix plancher d'une famille du questionnaire (min. des catégories regroupées). */
+export function minPriceForQuoteCategory(id: QuoteCategory): number {
+  return Math.min(...getQuoteCategory(id).categories.map((category) => minPriceFor(category)));
+}
+
+export function servicesForQuoteCategory(id: QuoteCategory): Service[] {
+  const categories = getQuoteCategory(id).categories;
+  return SERVICES.filter((service) => categories.includes(service.category));
+}
+
+/** Niveaux de poils d'animaux — chacun porte son propre supplément. */
+export const PET_HAIR_LEVELS: { id: PetHairLevel; label: string; supplement: number }[] = [
+  { id: "aucun", label: "Aucun poil", supplement: 0 },
+  { id: "peu", label: "Pas beaucoup", supplement: 3 },
+  { id: "moyen", label: "Moyennement", supplement: 6 },
+  { id: "beaucoup", label: "Beaucoup", supplement: 10 },
+];
+
+export function getPetHairLevel(id: PetHairLevel) {
+  return PET_HAIR_LEVELS.find((l) => l.id === id) ?? PET_HAIR_LEVELS[0];
+}
+
+/** Supplément fixe appliqué en présence de taches incrustées. */
+export const STAIN_SUPPLEMENT = 5;
+
+/** Total des suppléments (poils + taches), à ajouter au prix plancher de la prestation. */
+export function supplementTotal(petHairLevel: PetHairLevel, incrustedStains: boolean): number {
+  return getPetHairLevel(petHairLevel).supplement + (incrustedStains ? STAIN_SUPPLEMENT : 0);
+}
 
 /** Coordonnées de l'entreprise — source unique pour header, contact et footer. */
 export const COMPANY = {

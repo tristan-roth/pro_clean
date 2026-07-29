@@ -1,6 +1,6 @@
 import { Resend } from "resend";
 import type { Booking } from "./types";
-import { COMPANY, getServiceById } from "./services";
+import { COMPANY, STAIN_SUPPLEMENT, getPetHairLevel, getServiceById, parsePrice, supplementTotal } from "./services";
 import { formatDateTimeFr } from "./slots";
 
 /**
@@ -79,10 +79,20 @@ function recapRow(label: string, value: string, highlight = false): string {
 
 function bookingRecapRows(booking: Booking): string {
   const service = getServiceById(booking.serviceId);
+  const petHair = getPetHairLevel(booking.petHairLevel);
+  const estimatedTotal = service
+    ? parsePrice(service.price) + supplementTotal(booking.petHairLevel, booking.incrustedStains)
+    : null;
+
   return [
     recapRow("Prestation", service ? `${service.name} (${service.price})` : booking.serviceId, true),
     recapRow("Date & heure", formatDateTimeFr(booking.date, booking.time), true),
     recapRow("Durée estimée", service?.duration ?? "—"),
+    petHair.supplement > 0
+      ? recapRow("Poils d'animaux", `${petHair.label} (+${petHair.supplement} €)`)
+      : "",
+    booking.incrustedStains ? recapRow("Taches incrustées", `+${STAIN_SUPPLEMENT} €`) : "",
+    estimatedTotal !== null ? recapRow("Estimation totale", `dès ${estimatedTotal} €`, true) : "",
     recapRow("Client", `${booking.firstName} ${booking.lastName}`),
     recapRow("Téléphone", booking.phone),
     recapRow("E-mail", booking.email),

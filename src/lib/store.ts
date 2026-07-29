@@ -32,6 +32,8 @@ interface BookingRow {
   email: string;
   address: string;
   notes: string | null;
+  pet_hair_level: string;
+  incrusted_stains: boolean;
   status: "confirmed" | "cancelled";
   created_at: string;
 }
@@ -48,6 +50,8 @@ function rowToBooking(row: BookingRow): Booking {
     email: row.email,
     address: row.address,
     notes: row.notes ?? undefined,
+    petHairLevel: (row.pet_hair_level ?? "aucun") as Booking["petHairLevel"],
+    incrustedStains: row.incrusted_stains ?? false,
     status: row.status,
     createdAt: row.created_at,
   };
@@ -79,6 +83,8 @@ class SupabaseBookingStore implements BookingStore {
         email: request.email,
         address: request.address,
         notes: request.notes ?? null,
+        pet_hair_level: request.petHairLevel,
+        incrusted_stains: request.incrustedStains,
         status: "confirmed",
       })
       .select()
@@ -132,7 +138,7 @@ function seedDemoBookings(state: MemoryState) {
     ).padStart(2, "0")}`;
     state.bookings.push({
       id: `demo-${key}-${time}`,
-      serviceId: "auto-interieur-complet",
+      serviceId: "vehicule-confort",
       date: key,
       time,
       firstName: "Créneau",
@@ -140,6 +146,8 @@ function seedDemoBookings(state: MemoryState) {
       phone: "",
       email: "",
       address: "",
+      petHairLevel: "aucun",
+      incrustedStains: false,
       status: "confirmed",
       createdAt: new Date().toISOString(),
     });

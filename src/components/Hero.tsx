@@ -3,14 +3,7 @@ import RevealText from "@/components/fx/RevealText";
 import FadeIn from "@/components/fx/FadeIn";
 
 /** Supports traités — simple ligne typographique, sans pastilles. */
-const SUPPORTS = ["Auto", "Canapé", "Tapis", "Matelas", "Textiles"];
-
-/** Les trois engagements, présentés sur un filet discret. */
-const PROMISES = [
-  "Nettoyage en profondeur",
-  "Taches & odeurs éliminées",
-  "Résultat professionnel garanti",
-];
+const SUPPORTS = ["Véhicule", "Canapé", "Tapis", "Matelas", "Textiles"];
 
 export default function Hero() {
   return (
@@ -85,25 +78,6 @@ export default function Hero() {
             <a href="#galerie" className="btn-ghost w-full sm:w-auto">
               Voir les résultats
             </a>
-          </div>
-        </FadeIn>
-
-        {/* Engagements — simple filet, sans cartes */}
-        <FadeIn delay={1.7} className="w-full">
-          <div className="mx-auto mt-16 max-w-3xl">
-            <div className="hairline-divider" aria-hidden="true" />
-            <ul className="flex flex-col items-center justify-between gap-3 py-5 text-[12px] font-medium uppercase tracking-caps text-silver-400 sm:flex-row">
-              {PROMISES.map((promise) => (
-                <li key={promise} className="flex items-center gap-2.5">
-                  <span
-                    className="h-1 w-1 rounded-full bg-vapor-400"
-                    aria-hidden="true"
-                  />
-                  {promise}
-                </li>
-              ))}
-            </ul>
-            <div className="hairline-divider" aria-hidden="true" />
           </div>
         </FadeIn>
       </div>

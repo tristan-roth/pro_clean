@@ -2,7 +2,13 @@
  * Types partagés entre le front (module de réservation) et le back (API + store).
  */
 
-export type ServiceCategory = "auto" | "canape" | "tapis" | "textiles";
+export type ServiceCategory = "vehicule" | "canape" | "tapis" | "textiles";
+
+/** Regroupement simplifié utilisé par le questionnaire de réservation (3 familles). */
+export type QuoteCategory = "vehicule" | "canape" | "autre-textile";
+
+/** Niveau de poils d'animaux déclaré — chaque niveau porte un supplément propre. */
+export type PetHairLevel = "aucun" | "peu" | "moyen" | "beaucoup";
 
 export interface Service {
   id: string;
@@ -34,6 +40,10 @@ export interface BookingRequest {
   address: string;
   /** Précisions optionnelles (état, accès, etc.) */
   notes?: string;
+  /** Quantité de poils d'animaux déclarée — "aucun" par défaut */
+  petHairLevel: PetHairLevel;
+  /** Présence de taches incrustées (+ supplément) */
+  incrustedStains: boolean;
 }
 
 export interface Booking extends BookingRequest {

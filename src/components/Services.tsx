@@ -1,24 +1,16 @@
-import { Armchair, BedDouble, Car, Layers, Phone } from "lucide-react";
-import { CATEGORY_LABELS, COMPANY, SERVICES } from "@/lib/services";
+import { Armchair, BedDouble, Car, Dog, Layers, Phone, Sparkles } from "lucide-react";
+import {
+  CATEGORY_LABELS,
+  COMPANY,
+  PET_HAIR_LEVELS,
+  SERVICES,
+  STAIN_SUPPLEMENT,
+  minPriceFor,
+} from "@/lib/services";
 import type { ServiceCategory } from "@/lib/types";
 import TiltCard from "@/components/fx/TiltCard";
 import FadeIn from "@/components/fx/FadeIn";
 import RevealText from "@/components/fx/RevealText";
-
-/** Extrait la valeur numérique d'un prix du catalogue, ex. "dès 89 €" → 89. */
-function parsePrice(price: string): number {
-  const match = price.match(/\d+/);
-  return match ? Number(match[0]) : Number.POSITIVE_INFINITY;
-}
-
-/** Prix plancher d'une catégorie, déduit du service le moins cher du catalogue. */
-function minPriceFor(category: ServiceCategory): number {
-  return Math.min(
-    ...SERVICES.filter((service) => service.category === category).map((service) =>
-      parsePrice(service.price),
-    ),
-  );
-}
 
 /** Croise les highlights des services d'une catégorie (tour à tour) et en retient 3. */
 function highlightsFor(category: ServiceCategory): string[] {
@@ -57,7 +49,7 @@ const ICON_PROPS = {
  */
 const CATEGORY_CARDS: CategoryCard[] = [
   {
-    category: "auto",
+    category: "vehicule",
     span: "wide",
     description:
       "Votre habitacle retrouve son état d'origine : sièges, moquettes et plastiques nettoyés en profondeur. Fini les taches incrustées et les mauvaises odeurs.",
@@ -177,6 +169,49 @@ export default function Services() {
             </FadeIn>
           ))}
         </div>
+
+        {/* Bandeau suppléments — transparence tarifaire, poils d'animaux & taches incrustées */}
+        <FadeIn delay={0.1}>
+          <div className="mx-auto mt-16 grid max-w-3xl gap-4 sm:grid-cols-2">
+            <div className="material-card flex items-start gap-4 p-6">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/10 text-vapor-300">
+                <Dog strokeWidth={1.25} className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <div>
+                <h3 className="font-serif text-base font-medium text-porcelain">
+                  Poils d&apos;animaux
+                </h3>
+                <p className="mt-1.5 text-sm font-light leading-relaxed text-silver-400">
+                  Selon la quantité, un supplément de{" "}
+                  <span className="text-silver-200">
+                    {PET_HAIR_LEVELS.slice(1)
+                      .map((level) => `${level.supplement} €`)
+                      .join(" à ")}
+                  </span>{" "}
+                  peut s&apos;appliquer.
+                </p>
+              </div>
+            </div>
+            <div className="material-card flex items-start gap-4 p-6">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/10 text-vapor-300">
+                <Sparkles strokeWidth={1.25} className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <div>
+                <h3 className="font-serif text-base font-medium text-porcelain">
+                  Taches incrustées
+                </h3>
+                <p className="mt-1.5 text-sm font-light leading-relaxed text-silver-400">
+                  Un supplément de{" "}
+                  <span className="text-silver-200">{STAIN_SUPPLEMENT} €</span> s&apos;applique
+                  en cas de taches profondément incrustées.
+                </p>
+              </div>
+            </div>
+          </div>
+          <p className="mx-auto mt-4 max-w-3xl text-center text-xs font-light text-silver-600">
+            Ces suppléments sont estimés directement lors de la réservation en ligne.
+          </p>
+        </FadeIn>
 
         {/* Bandeau devis — simple filet, ton direct */}
         <FadeIn delay={0.15}>
