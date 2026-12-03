@@ -1,29 +1,27 @@
-import Header from "@/components/Header";
-import Hero from "@/components/Hero";
-import Services from "@/components/Services";
-import Gallery from "@/components/Gallery";
-import BookingSection from "@/components/booking/BookingSection";
-import ZoneContact from "@/components/ZoneContact";
-import Footer from "@/components/Footer";
-import Spotlight from "@/components/fx/Spotlight";
+import Hero from "@/components/sections/Hero";
+import TrustStrip from "@/components/sections/TrustStrip";
+import BeforeAfter from "@/components/sections/BeforeAfter";
+import Services from "@/components/sections/Services";
+import Process from "@/components/sections/Process";
+import Booking from "@/components/sections/Booking";
+import Zone from "@/components/sections/Zone";
+import Proof from "@/components/sections/Proof";
+import Contact from "@/components/sections/Contact";
+import Faq from "@/components/sections/Faq";
 
-export default function HomePage() {
+export default function Home() {
   return (
     <>
-      {/* Trame textile + lampe d'inspection, derrière toute la page */}
-      <Spotlight />
-
-      <div className="relative z-10">
-        <Header />
-        <main>
-          <Hero />
-          <Services />
-          <Gallery />
-          <BookingSection />
-          <ZoneContact />
-        </main>
-        <Footer />
-      </div>
+      <Hero />
+      <TrustStrip />
+      <BeforeAfter />
+      <Services />
+      <Process />
+      <Booking />
+      <Zone />
+      <Proof />
+      <Faq />
+      <Contact />
     </>
   );
 }

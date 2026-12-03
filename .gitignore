@@ -34,3 +34,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+.next-build
+
+# netlify
+.netlify
+
+# notes internes (non publiées)
+/docs/

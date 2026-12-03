@@ -169,9 +169,33 @@ export const COMPANY = {
   slogan:
     "Nettoyage & detailing intérieur. Redonnez une seconde vie à vos textiles et à l'intérieur de votre véhicule !",
   socials: {
-    facebook: "https://www.facebook.com/profile.php?id=61558XXXXXXXX",
-    instagram: "https://www.instagram.com/procleanautoettextil",
-    google: "https://g.page/r/proclean-auto-textil",
-    youtube: "https://www.youtube.com/@ProCleanAutoTextil",
+    facebook: "https://www.facebook.com/profile.php?id=61588331987574",
+    instagram: "https://www.instagram.com/procleanauto01/",
+  },
+  /** Liens d'avis. `google` reste vide tant que la fiche Google Business n'existe pas. */
+  reviews: {
+    google: "" as string,
+    facebook: "https://www.facebook.com/profile.php?id=61588331987574&sk=reviews",
   },
 } as const;
+
+/** Horaires d'ouverture (Lun → Sam). */
+export const HOURS = { days: "Lun – Sam", open: "09:00", close: "18:00" } as const;
+
+/** Communes desservies (nom, département, coordonnées approximatives). */
+export const CITIES: { name: string; dept: "88" | "52" | "54"; lat: number; lng: number }[] = [
+  { name: "Liffol-le-Grand", dept: "88", lat: 48.3167, lng: 5.5667 },
+  { name: "Neufchâteau", dept: "88", lat: 48.3556, lng: 5.6942 },
+  { name: "Vittel", dept: "88", lat: 48.2, lng: 5.95 },
+  { name: "Contrexéville", dept: "88", lat: 48.1833, lng: 5.9 },
+  { name: "Mirecourt", dept: "88", lat: 48.3, lng: 6.1333 },
+  { name: "Épinal", dept: "88", lat: 48.1736, lng: 6.4494 },
+  { name: "Remiremont", dept: "88", lat: 48.0172, lng: 6.5911 },
+  { name: "Nancy", dept: "54", lat: 48.6921, lng: 6.1844 },
+  { name: "Chaumont", dept: "52", lat: 48.1111, lng: 5.1389 },
+  { name: "Langres", dept: "52", lat: 47.8617, lng: 5.3347 },
+  { name: "Bourbonne-les-Bains", dept: "52", lat: 47.9536, lng: 5.7478 },
+  { name: "Nogent", dept: "52", lat: 48.0306, lng: 5.3533 },
+  { name: "Joinville", dept: "52", lat: 48.4433, lng: 5.1403 },
+  { name: "Saint-Dizier", dept: "52", lat: 48.6389, lng: 4.95 },
+];
