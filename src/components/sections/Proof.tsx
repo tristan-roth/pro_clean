@@ -62,17 +62,21 @@ function NetworkTile({ n }: { n: (typeof NETWORKS)[number] }) {
       href={n.href}
       target="_blank"
       rel="noopener noreferrer"
-      className="group relative flex min-h-[220px] flex-col justify-between overflow-hidden rounded-card border border-ink/15 bg-paper p-7 text-ink transition-colors duration-500 hover:text-white focus-visible:text-white md:min-h-[280px] md:p-9"
+      className="group relative flex flex-col justify-between gap-4 overflow-hidden rounded-card border border-ink/15 bg-paper p-5 text-ink transition-colors duration-500 hover:text-white focus-visible:text-white md:min-h-[280px] md:gap-0 md:p-9"
     >
       <span aria-hidden="true" className="absolute inset-0 origin-bottom scale-y-0 transition-transform duration-500 ease-out group-hover:scale-y-100 group-focus-visible:scale-y-100" style={{ background: n.color }} />
-      <span className="relative flex items-start justify-between">
-        <n.Icon />
+      <span className="relative flex items-center justify-between gap-3 md:items-start">
+        <span className="flex items-center gap-3">
+          <span className="[&>svg]:h-8 [&>svg]:w-8 md:[&>svg]:h-10 md:[&>svg]:w-10"><n.Icon /></span>
+          {/* Mobile : nom sur la même ligne que l'icône */}
+          <span className="font-display text-3xl font-bold leading-none md:hidden">{n.name}</span>
+        </span>
         <span className="transition-transform duration-500 ease-out group-hover:-rotate-45 group-focus-visible:-rotate-45"><Arrow /></span>
       </span>
       <span className="relative">
-        <span className="block font-display text-4xl font-bold leading-none md:text-6xl">{n.name}</span>
-        <span className="mt-3 block break-words text-lg opacity-80">{n.handle}</span>
-        <span className="mt-5 inline-block border-b border-current pb-0.5 font-semibold">
+        <span className="hidden font-display text-6xl font-bold leading-none md:block">{n.name}</span>
+        <span className="block break-words text-base opacity-80 md:mt-3 md:text-lg">{n.handle}</span>
+        <span className="mt-3 inline-block border-b border-current pb-0.5 font-semibold md:mt-5">
           Suivre<span className="sr-only"> sur {n.name} (nouvel onglet)</span>
         </span>
       </span>

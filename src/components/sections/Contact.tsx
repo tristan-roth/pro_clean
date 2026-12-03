@@ -17,7 +17,8 @@ function Arrow() {
 
 const ROW = "group relative flex items-center gap-4 overflow-hidden px-2 py-6 text-paper md:gap-10 md:px-6 md:py-8";
 const FILL = "pointer-events-none absolute inset-0 origin-bottom scale-y-0 bg-blue transition-transform duration-500 ease-out group-hover:scale-y-100 group-focus-visible:scale-y-100";
-const LABEL = "relative w-20 shrink-0 text-sm font-semibold uppercase tracking-widest text-paper/70 md:w-40";
+const FIELD = "relative flex min-w-0 flex-1 flex-col gap-1.5 md:flex-row md:items-center md:gap-10";
+const LABEL = "relative shrink-0 text-xs md:text-sm font-semibold uppercase tracking-widest text-paper/70 md:w-40";
 const VALUE = "relative min-w-0 flex-1 break-words font-display text-[1.65rem] font-bold leading-tight transition-transform duration-500 ease-out group-hover:translate-x-3 group-focus-visible:translate-x-3 md:text-4xl lg:text-[2.5rem]";
 const ARROW = "relative shrink-0 transition-transform duration-500 ease-out group-hover:-rotate-45 group-focus-visible:-rotate-45";
 
@@ -25,8 +26,11 @@ function Row({ label, href, children, wrap }: { label: string; href?: string; ch
   const inner = (
     <>
       <span aria-hidden="true" className={FILL} />
-      <span className={LABEL}>{label}</span>
-      <span className={`${VALUE} ${wrap ? "[overflow-wrap:anywhere] !text-[1.35rem] md:!text-3xl lg:!text-4xl" : ""}`}>{children}</span>
+      {/* Mobile : libellé au-dessus de la valeur ; desktop : côte à côte */}
+      <span className={FIELD}>
+        <span className={LABEL}>{label}</span>
+        <span className={`${VALUE} ${wrap ? "[overflow-wrap:anywhere] !text-[1.35rem] md:!text-3xl lg:!text-4xl" : ""}`}>{children}</span>
+      </span>
       <span className={ARROW}><Arrow /></span>
     </>
   );
